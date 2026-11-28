@@ -8,6 +8,7 @@ export const useClientDate = () => {
   return {
     currentYear: computed(() => now.value === null ? "-" : new Date(now.value).getFullYear()),
     formatTimestamp: (timestamp) => {
+      if (timestamp == null) return "-";
       if (now.value !== null) return formatTimestamp(timestamp, now.value);
       const date = new Date(timestamp);
       return Number.isNaN(date.getTime()) ? "-" : date.toISOString().slice(0, 10);

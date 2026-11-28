@@ -1,0 +1,56 @@
+@use "sass:list";
+@use "sass:math";
+
+@function star-shadows($count, $seed, $colors, $blur: 0, $spread: 0) {
+  $shadows: ();
+
+  @for $index from 1 through $count {
+    $x: math.div(($index * $index * 137 + $index * 53 + $seed * 73) % 997, 997) * 100vw;
+    $y: math.div(($index * $index * 223 + $index * 89 + $seed * 131) % 991, 991) * 100vh;
+    $color: list.nth($colors, ($index % list.length($colors)) + 1);
+    $shadows: list.append($shadows, $x $y $blur $spread $color, comma);
+  }
+
+  @return $shadows;
+}
+
+html.starfield {
+  background-color: #07090c;
+
+  body {
+    isolation: isolate;
+    background-color: transparent;
+  }
+
+  body::before,
+  body::after {
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+  }
+
+  body::before {
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 9% 14%, #60503c2b, transparent 45%),
+      radial-gradient(ellipse at 88% 21%, #34433e38, transparent 47%),
+      radial-gradient(ellipse at 52% 82%, #5c514824, transparent 50%),
+      radial-gradient(ellipse at 50% 55%, #101419, #07090c 78%);
+  }
+
+  body::after {
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    border-radius: 50%;
+    // 远处微星、清晰星点、亮星核心和柔光共用同一个固定图层。
+    box-shadow:
+      star-shadows(172, 1, (#f2e3c477, #dbe2dc69, #dfd3bd55, #e3e9e27d)),
+      star-shadows(46, 3, (#fff1d4cc, #f4f6ede0, #ceddd0bd), 0, 0.25px),
+      star-shadows(12, 5, (#e9d1a796, #e6ece09e), 2px, 1px),
+      star-shadows(12, 5, (#fff0d4, #f4f8ef), 0, 0.55px);
+  }
+}
+

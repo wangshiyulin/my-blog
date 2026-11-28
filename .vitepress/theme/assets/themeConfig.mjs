@@ -1,4 +1,6 @@
 // 主题配置
+const authorEmail = "wangshiyu@qingluanx.com";
+
 export const themeConfig = {
   // 站点信息
   siteMeta: {
@@ -14,7 +16,7 @@ export const themeConfig = {
     author: {
       name: "往世雨",
       cover: "/images/logo/logo-100.webp",
-      email: "wangshiyu@qingluanx.com",
+      email: authorEmail,
       link: "https://qingluanx.com",
     },
   },
@@ -24,9 +26,8 @@ export const themeConfig = {
   // 网站显示参数：需要调整时直接修改这里，不再向访客提供个性化面板。
   display: {
     fontSize: 16,
-    backgroundImage: "/images/background/flow-amber.png",
     backgroundEnabled: true,
-    // 背景开启时统一采用深色；关闭背景后允许切换亮暗模式。
+    // 开启星空时使用深色；关闭后可切换亮暗模式。
   },
   // 每页文章数据
   postSize: 8,
@@ -166,8 +167,7 @@ export const themeConfig = {
       text: "欢迎你，希望你能有所收获。",
       social: [
         { icon: "github", label: "GitHub", link: "https://www.github.com/wangshiyulin/" },
-        { icon: "email", label: "邮箱", link: "mailto:wangshiyu@qingluanx.com" },
-        { icon: "reddit", label: "Reddit", link: "https://www.reddit.com/user/wangshi_yu/" },
+        { icon: "email", label: "邮箱", link: "mailto:" + authorEmail },
         { icon: "twitter-x", label: "X", link: "https://twitter.com/wangshi_yu" },
       ],
     },

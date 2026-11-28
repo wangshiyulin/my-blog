@@ -1,6 +1,7 @@
 import { generateId } from "./commonTools.mjs";
 import { globby } from "globby";
 import matter from "gray-matter";
+import { authoredDate } from "./pageMetadata.mjs";
 import * as fs from "node:fs/promises";
 
 /**
@@ -80,7 +81,7 @@ const comparePostPriority = (a, b) => {
  * 获取所有文章，读取其内容并解析 front matter
  * @returns {Promise<Object[]>} - 文章对象数组
  */
-export const getAllPosts = async () => {
+export const getAllPosts = async ({ includeContent = false } = {}) => {
   try {
     // 获取所有 Markdown 文件的路径
     const paths = await getPostMDFilePaths();
@@ -93,12 +94,8 @@ export const getAllPosts = async () => {
           try {
             // 读取文件内容
             const content = await fs.readFile(item, "utf-8");
-            // 文件的元数据
-            const stat = await fs.stat(item);
-            // 获取文件创建时间和最后修改时间
-            const { birthtimeMs, mtimeMs } = stat;
             // 解析 front matter
-            const { data } = matter(content);
+            const { data, content: body } = matter(content);
             const { title, date, categories, description, tags, top, slug } = data;
             const normalizedSlug = typeof slug === "string" ? slug.trim().replace(/^\/+|\/+$/g, "") : "";
             if (!normalizedSlug) {
@@ -108,10 +105,12 @@ export const getAllPosts = async () => {
               throw new Error(`文章 slug 含有非法路径：${item} -> ${normalizedSlug}`);
             }
             // 校验并规范化文章日期
-            const parsedDate = date ? new Date(date).getTime() : birthtimeMs;
+            const publication = typeof date === "string" && date.includes("/") ? authoredDate(date) : date;
+            const parsedDate = date ? new Date(publication).getTime() : (await fs.stat(item)).birthtimeMs;
             if (!Number.isFinite(parsedDate)) {
               throw new Error(`文章日期无效：${item} -> ${date}`);
             }
+            const updated = Date.parse(authoredDate(data.updated));
             // 计算文章的过期天数
             const expired = Math.floor((Date.now() - parsedDate) / (1000 * 60 * 60 * 24));
             // 返回文章对象
@@ -121,13 +120,14 @@ export const getAllPosts = async () => {
               slug: normalizedSlug,
               title: title || "未命名文章",
               date: parsedDate,
-              lastModified: mtimeMs,
+              lastModified: updated >= parsedDate ? updated : null,
               expired,
               tags: Array.isArray(tags) ? tags : tags ? [tags] : [],
               categories: Array.isArray(categories) ? categories : categories ? [categories] : [],
               description,
               regularPath: `/${normalizedSlug}`.replace(/\/+/g, "/"),
               top,
+              ...(includeContent ? { body } : {}),
             };
           } catch (error) {
             console.error(`处理文章文件 '${item}' 时出错:`, error);

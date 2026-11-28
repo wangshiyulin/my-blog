@@ -2,8 +2,6 @@
 
 # 青鸾小栈
 
-完整功能、服务和源码维护入口见 [源码地图](./SOURCE-MAP.md)。
-
 这是「青鸾小栈」的博客源码，基于 VitePress 构建，使用 Vue 组件实现自定义主题，通过 Pinia 管理页面状态。
 
 博客地址：[qingluanx.com](https://qingluanx.com)
@@ -38,18 +36,16 @@ pnpm preview
 ```js
 display: {
   fontSize: 16,
-  backgroundImage: "/images/background/flow-amber.png",
   backgroundEnabled: true,
 },
 ```
 
 - `fontSize`：全站基础字号。
-- `backgroundImage`：全站静态背景图片地址。
 - `backgroundEnabled`：每次打开网站时是否默认显示背景。
 
 中控台可以临时开启或关闭背景，并切换亮暗模式。开启背景时统一使用深色，亮暗切换按钮不可用；关闭背景后，可以切换亮暗模式。外层底色随亮暗模式切换，浅色模式与内容面板使用一致的米白色底色。
 
-这些选择在本次访问内生效，刷新后按源码中的默认配置初始化。当前仅支持静态图片，不加载 HTML 壁纸、动画或视频。替换图片后，可以给链接增加版本参数，例如 `?v=3`，帮助更新浏览器缓存。
+这些选择在本次访问内生效，刷新后按源码中的默认配置初始化。星空和淡色光晕由 `.vitepress/theme/style/starfield.scss` 绘制。
 
 首页欢迎横幅保持桌面 300px、手机 240px 的高度，尺寸在 `Banner.vue` 中维护，不再通过 `bannerHeight` 配置。首页一言按需获取，站点描述作为备用文案。
 

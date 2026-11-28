@@ -15,7 +15,8 @@
                     :key="i"
                     :href="link.url"
                     class="more-link"
-                    target="_blank" rel="noopener noreferrer"
+                    :target="link.url.startsWith('/') ? undefined : '_blank'"
+                    :rel="link.url.startsWith('/') ? undefined : 'noopener noreferrer'"
                   >
                     <img class="link-icon" :src="link.icon" :alt="link.name" loading="lazy" decoding="async" width="24" height="24" />
                     <span class="link-name">{{ link.name }}</span>

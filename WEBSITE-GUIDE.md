@@ -223,12 +223,10 @@ comment: false
 | `siteMeta.author` | 作者姓名、头像、邮箱与主页 |
 | `since` | 建站日期，用于建站天数等展示 |
 | `display.fontSize` | 全站基础字号，当前为 16 |
-| `display.backgroundImage` | 全站静态背景地址 |
 | `display.backgroundEnabled` | 初始是否显示背景 |
 
-替换背景：将新图片放入 `public/images/background/`，再修改 `display.backgroundImage`。更换同名图片后可给链接增加版本参数，例如 `?v=3`，帮助刷新浏览器缓存。
+星空和淡色光晕由 `style/starfield.scss` 绘制。
 
-- 只支持静态图片，HTML 动态壁纸已移除。
 - 中控台可以开关背景；开启背景时锁定深色，先关闭背景才允许切换亮暗模式。
 - 背景关闭后的外层底色随亮暗模式切换；浅色模式下，页面两侧与内容面板使用一致的米白色底色。
 - 背景和主题切换是当前访问的运行状态，刷新后按源码默认值初始化。
@@ -281,7 +279,7 @@ items: [
 - 页面入口为 `pages/about.md`，人物介绍、追求、技能、生涯、性格等内容主要在 `.vitepress/theme/views/About.vue`。
 - 修改原文直接编辑对应文字；技能名称、链接与图标需要一起核对。
 - 关于页和侧栏共用 `themeConfig.mjs` 的 `aside.hello.social` 社交列表。
-- 当前配置使用 GitHub、邮箱、Reddit、X 四个入口。组件为这几项提供 SVG；本地 iconfont 已有的其他图标可直接填写名称使用，未收录的图标才需补充 SVG 或字体图标实现。
+- 当前配置使用 GitHub、邮箱、X 三个入口，由社交链接组件统一读取本地图标字体。
 - `aside.hello.text` 是简介卡片内容，可在配置中手动修改。
 
 ### 友情链接

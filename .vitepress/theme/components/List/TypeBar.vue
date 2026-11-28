@@ -1,50 +1,18 @@
 <!-- 分类导航条 -->
 <template>
-  <div v-if="type === 'categories'" class="type-bar s-card hover">
+  <div v-if="items" class="type-bar s-card hover">
     <div class="all-type">
-      <a
-        v-if="currentTypeName"
-        :href="taxonomyHref('categories', currentTypeName)"
-        class="type-item choose"
-      >
+      <a v-if="currentTypeName" :href="taxonomyHref(type, currentTypeName)" class="type-item choose">
         {{ currentTypeName }}
+        <span v-if="type === 'tags'" class="num">{{ items[currentTypeName]?.count || 0 }}</span>
       </a>
-      <a href="/" :class="['type-item', { choose: !currentTypeName }]">首页</a>
-      <a
-        v-for="(_, key, index) in theme.categoriesData"
-        :key="index"
-        :href="taxonomyHref('categories', key)"
-        :class="['type-item', { hidden: currentTypeName === key }]"
-      >
-        {{ key }}
+      <a v-if="type === 'categories'" href="/" :class="['type-item', { choose: !currentTypeName }]">首页</a>
+      <a v-for="name in otherNames" :key="name" :href="taxonomyHref(type, name)" class="type-item">
+        {{ name }}
+        <span v-if="type === 'tags'" class="num">{{ items[name].count }}</span>
       </a>
     </div>
-    <a href="/pages/categories" class="more-type">
-      <i class="iconfont icon-arrow-right" />
-      更多
-    </a>
-  </div>
-  <div v-else-if="type === 'tags'" class="type-bar s-card hover">
-    <div class="all-type">
-      <a
-        v-if="currentTypeName"
-        :href="taxonomyHref('tags', currentTypeName)"
-        class="type-item choose"
-      >
-        {{ currentTypeName }}
-        <span class="num">{{ theme.tagsData?.[currentTypeName]?.count || 0 }}</span>
-      </a>
-      <a
-        v-for="(item, key, index) in theme.tagsData"
-        :key="index"
-        :href="taxonomyHref('tags', key)"
-        :class="['type-item', { hidden: currentTypeName === key }]"
-      >
-        {{ key }}
-        <span class="num">{{ item.count }}</span>
-      </a>
-    </div>
-    <a href="/pages/tags" class="more-type">
+    <a :href="'/pages/' + type" class="more-type">
       <i class="iconfont icon-arrow-right" />
       更多
     </a>
@@ -54,7 +22,7 @@
 <script setup>
 import { taxonomyHref } from "@/utils/taxonomyPaths.mjs";
 const { theme, params } = useData();
-defineProps({
+const props = defineProps({
   // 显示类别
   type: {
     type: String,
@@ -62,10 +30,12 @@ defineProps({
   },
 });
 
-// 获取当前路由路径
-const currentTypeName = computed(() => {
-  return params.value?.name || null;
-});
+const currentTypeName = computed(() => params.value?.name);
+const items = computed(() => ({
+  categories: theme.value.categoriesData,
+  tags: theme.value.tagsData,
+})[props.type]);
+const otherNames = computed(() => Object.keys(items.value || {}).filter((name) => name !== currentTypeName.value));
 </script>
 
 <style lang="scss" scoped>
@@ -118,9 +88,6 @@ const currentTypeName = computed(() => {
         .num {
           color: var(--main-on-accent-color);
         }
-      }
-      &.hidden {
-        display: none;
       }
       &:hover {
         color: var(--main-on-accent-color);

@@ -1,54 +1,49 @@
 <!-- 分页 -->
 <template>
-  <div v-if="total > 0" class="pagination">
-    <div
+  <nav v-if="totalPages > 1" class="pagination" aria-label="分页">
+    <a
       v-if="currentPage > 1"
       class="page-item prev"
-      @click="
-        jumpPage(
-          currentPage === 2 ? `${routePath}` : `${routePath}/page/${currentPage - 1}`,
-          currentPage === 2 ? 1 : currentPage - 1,
-        )
-      "
+      :href="pageHref(currentPage - 1)"
+      rel="prev"
     >
-      <i class="iconfont icon-page-right" />
+      <i class="iconfont icon-page-right" aria-hidden="true" />
       <span class="page-text">上页</span>
-    </div>
+    </a>
     <div class="page-number">
-      <div
-        v-for="(item, index) in pageNumber"
-        :key="index"
-        :class="[item === '...' ? 'point' : 'page-item', { choose: item === currentPage }]"
-        @click="jumpPage(item === 1 ? `${routePath}` : `${routePath}/page/${item}`, item)"
-      >
-        <span class="page-num">{{ item }}</span>
-      </div>
+      <template v-for="(item, index) in pageNumber" :key="index">
+        <span v-if="item === '...'" class="point" aria-hidden="true">{{ item }}</span>
+        <span v-else-if="item === currentPage" class="page-item choose" aria-current="page">
+          {{ item }}
+        </span>
+        <a v-else class="page-item" :href="pageHref(item)" :aria-label="`第 ${item} 页`">
+          {{ item }}
+        </a>
+      </template>
       <!-- 快速跳转 -->
-      <div :class="['fast-jump', { focus: inputFocus }]" title="快速跳转">
+      <form class="fast-jump" title="快速跳转" @submit.prevent="fastJump">
         <input
           v-model.number="jumpInput"
           aria-label="跳转页码"
           inputmode="numeric"
           pattern="[0-9]*"
-          :min="1"
-          :max="totalPages"
-          @focus="inputFocus = true"
-          @blur="fastJump"
           @input="validateInput"
-          @keydown.enter="fastJump"
         />
-        <i :class="['iconfont icon-arrow-right', { click: jumpInput }]" @click.stop="fastJump" />
-      </div>
+        <button type="submit" aria-label="跳转" :disabled="!jumpInput">
+          <i class="iconfont icon-arrow-right" aria-hidden="true" />
+        </button>
+      </form>
     </div>
-    <div
-      v-if="currentPage * limit < total"
+    <a
+      v-if="currentPage < totalPages"
       class="page-item next"
-      @click="jumpPage(`${routePath}/page/${currentPage + 1}`, currentPage + 1)"
+      :href="pageHref(currentPage + 1)"
+      rel="next"
     >
       <span class="page-text">下页</span>
-      <i class="iconfont icon-page-right" />
-    </div>
-  </div>
+      <i class="iconfont icon-page-right" aria-hidden="true" />
+    </a>
+  </nav>
 </template>
 
 <script setup>
@@ -87,7 +82,6 @@ const props = defineProps({
 
 // 快速跳转数据
 const jumpInput = ref(null);
-const inputFocus = ref(false);
 
 // 页数数据
 const currentPage = computed(() => props.page);
@@ -136,40 +130,19 @@ const validateInput = () => {
   }
 };
 
-// 跳转页面
-const jumpPage = (url, page) => {
-  if (
-    !Number.isSafeInteger(page) ||
-    page < 1 ||
-    page > totalPages.value ||
-    page === currentPage.value
-  )
-    return;
-  // 首页第 1 页没有独立路由，空路径统一回到根路径
-  const targetPath = url || "/";
-  // 使用参数跳转
-  if (props.useParams) {
-    if (page === 1) {
-      router.go(`${props.routePath}`);
-    } else {
-      router.go(`${props.routePath}?page=${page}`);
-    }
-  }
-  // 正常跳转
-  else {
-    router.go(targetPath);
-  }
+const pageHref = (page) => {
+  if (page === 1) return props.routePath || "/";
+  if (props.useParams) return `${props.routePath}?page=${page}`;
+  return `${props.routePath}/page/${page}`;
 };
 
 // 快速跳转
 const fastJump = () => {
-  inputFocus.value = false;
   validateInput();
-  if (!jumpInput.value) return false;
-  jumpPage(
-    jumpInput.value === 1 ? `${props.routePath}` : `${props.routePath}/page/${jumpInput.value}`,
-    jumpInput.value,
-  );
+  const page = jumpInput.value;
+  if (!page || page === currentPage.value) return;
+  jumpInput.value = null;
+  router.go(pageHref(page));
 };
 </script>
 
@@ -200,6 +173,13 @@ const fastJump = () => {
       border-color 0.3s,
       box-shadow 0.3s;
     cursor: pointer;
+    &.choose {
+      cursor: default;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--main-color);
+      outline-offset: 2px;
+    }
     &.prev,
     &.next {
       position: absolute;
@@ -231,7 +211,7 @@ const fastJump = () => {
         margin-left: -36px;
       }
     }
-    &:hover {
+    &:is(:hover, :focus-visible) {
       border-color: var(--main-color);
       box-shadow: 0 8px 16px -4px var(--main-color-bg);
       .iconfont {
@@ -291,7 +271,7 @@ const fastJump = () => {
         box-shadow: 0 8px 16px -4px var(--main-border-shadow);
         transition: all 0.3s;
       }
-      .iconfont {
+      button {
         position: absolute;
         display: flex;
         align-items: center;
@@ -300,32 +280,34 @@ const fastJump = () => {
         right: 5px;
         width: 30px;
         height: 30px;
+        padding: 0;
+        border: 0;
         border-radius: 4px;
+        color: var(--main-font-color);
         background-color: var(--main-card-background);
         transition:
           color 0.3s,
           opacity 0.3s,
           background-color 0.3s;
         cursor: pointer;
-        &:hover {
+        &:disabled {
+          pointer-events: none;
+          cursor: default;
+        }
+        &:is(:hover, :focus-visible) {
           color: var(--main-on-accent-color);
           background-color: var(--main-color);
         }
       }
-      &.focus,
+      &:focus-within,
       &:hover {
         input {
           width: 100px;
           border-color: var(--main-color);
           box-shadow: 0 8px 16px -4px var(--main-color-bg);
         }
-        .iconfont {
+        button:disabled {
           opacity: 0.2;
-          pointer-events: none;
-          &.click {
-            opacity: 1;
-            pointer-events: all;
-          }
         }
       }
     }

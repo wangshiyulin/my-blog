@@ -2,10 +2,6 @@ import { readdirSync, readFileSync, existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { Feed } from "feed";
-import { globby } from "globby";
-import matter from "gray-matter";
-import * as fs from "node:fs/promises";
-import { getAllPosts } from "./getPostData.mjs";
 import { assertValidTaxonomyName, taxonomyHref } from "./taxonomyPaths.mjs";
 
 /**
@@ -13,7 +9,7 @@ import { assertValidTaxonomyName, taxonomyHref } from "./taxonomyPaths.mjs";
  * @param {*} config VitePress buildEnd
  * @param {*} themeConfig 主题配置
  */
-export const createRssFile = async (config, themeConfig) => {
+export const createRssFile = (config, themeConfig, posts) => {
   // 配置信息
   const siteMeta = themeConfig.siteMeta;
   const hostLink = siteMeta.site;
@@ -30,11 +26,8 @@ export const createRssFile = async (config, themeConfig) => {
     copyright: `Copyright © ${sinceYear}-present ${siteMeta.author.name}`,
     updated: new Date(),
   });
-  // 加载文章
-  const posts = await getAllPosts();
-  for (const post of posts) {
-    // 仅保留最近 10 篇文章
-    if (feed.items.length >= 10) break;
+  const latestPosts = posts.toSorted((a, b) => b.date - a.date).slice(0, 10);
+  for (const post of latestPosts) {
     // 文章信息
     const { title, description } = post;
     const date = new Date(post.date);
@@ -45,7 +38,6 @@ export const createRssFile = async (config, themeConfig) => {
       link: `${hostLink}${post.regularPath}`,
       description,
       date,
-      // updated,
       author: [
         {
           name: siteMeta.author.name,
@@ -57,23 +49,6 @@ export const createRssFile = async (config, themeConfig) => {
   }
   // 写入文件
   writeFileSync(path.join(config.outDir, "rss.xml"), feed.rss2(), "utf-8");
-};
-
-/**
- * 获取所有文章 Markdown 文件
- */
-const getPostFiles = async () => {
-  const files = await globby(["**/*.md"], {
-    ignore: [
-      "node_modules/**",
-      "pages/**",
-      ".vitepress/**",
-      "README.md",
-      "TODO.md",
-    ],
-  });
-
-  return files.filter((file) => file.startsWith("posts/"));
 };
 
 /**
@@ -111,122 +86,41 @@ const cleanMarkdown = (content) => {
     .trim();
 };
 
-/**
- * 生成搜索索引
- *
- * 索引统一生成到项目根目录的 public/
- *
- * 这样：
- *
- * pnpm dev
- *     ↓
- * public/search-index.json
- *
- * pnpm build
- *     ↓
- * public/search-index.json
- *     ↓
- * .vitepress/dist/search-index.json
- */
-export const createSearchIndex = async (posts = null) => {
-  try {
-    // 与首页/动态路由使用同一批文章源，避免再次扫描时遗漏新增文件。
-    const files = posts ? posts.map(post => post.sourcePath) : await getPostFiles();
+const compatibilitySearchPath = "/search-index.json";
 
-    const searchIndex = [];
+export const createSearchIndex = (posts) => {
+  const data = JSON.stringify(posts.map(({ id, slug, title, description, body, regularPath, tags, categories }) => ({
+    id,
+    slug,
+    title,
+    description: description || "",
+    content: cleanMarkdown(body),
+    url: regularPath,
+    tags,
+    categories,
+  })));
+  const version = createHash("sha256").update(data).digest("hex").slice(0, 16);
+  return { url: "/search-index." + version + ".json", data };
+};
 
-    for (const file of files) {
-      try {
-        const fileContent = await fs.readFile(
-          file,
-          "utf-8",
-        );
-
-        const { data, content } =
-          matter(fileContent);
-
-        const title =
-          data.title || "未命名文章";
-
-        const description =
-          data.description || "";
-
-        const cleanContent =
-          cleanMarkdown(content);
-
-        const slug = typeof data.slug === "string" ? data.slug.trim().replace(/^\/+|\/+$/g, "") : "";
-      if (!slug) {
-        throw new Error(`文章缺少有效 slug：${file}`);
-      }
-      const url = `/${slug}`;
-
-        searchIndex.push({
-          id: file,
-          slug,
-          title,
-          description,
-          content: cleanContent,
-          url,
-          tags: data.tags || [],
-          categories:
-            data.categories || [],
-        });
-      } catch (error) {
-        console.error(
-          `生成文章搜索索引失败: ${file}`,
-          error,
-        );
-        // 不允许悄悄生成缺少文章的索引；构建失败比发布不完整搜索结果更安全。
-        throw error;
-      }
-    }
-
-    if (posts) {
-      const expectedSlugs = new Set(posts.map(post => post.slug));
-      const actualSlugs = new Set(searchIndex.map(item => item.slug));
-      if (expectedSlugs.size !== actualSlugs.size ||
-          [...expectedSlugs].some(slug => !actualSlugs.has(slug))) {
-        throw new Error("搜索索引与文章数据不一致，已阻断发布");
-      }
-    }
-
-    /**
-     * 项目根目录
-     */
-    const projectRoot =
-      process.cwd();
-
-    /**
-     * 搜索索引目录
-     */
-    const publicDir =
-      path.join(
-        projectRoot,
-        "public",
-      );
-
-    /**
-     * 确保 public 目录存在
-     */
-    await fs.mkdir(publicDir, { recursive: true });
-
-    // The version describes the exact JSON bytes, and is available before Vite copies public/.
-    const serialized = JSON.stringify(searchIndex);
-    const version = createHash("sha256").update(serialized).digest("hex").slice(0, 16);
-    const filename = `search-index.${version}.json`;
-    await fs.writeFile(path.join(publicDir, filename), serialized, "utf-8");
-    // Keep the previous address available for already-open older clients.
-    await fs.writeFile(path.join(publicDir, "search-index.json"), serialized, "utf-8");
-    return { url: `/${filename}`, version };
-  } catch (error) {
-    console.error(
-      "生成搜索索引失败:",
-      error,
-    );
-
-    throw error;
+export const writeSearchIndex = (outDir, searchIndex) => {
+  for (const url of [searchIndex.url, compatibilitySearchPath]) {
+    writeFileSync(path.join(outDir, url.slice(1)), searchIndex.data, "utf8");
   }
 };
+
+export const serveSearchIndex = (searchIndex) => ({
+  name: "blog-search-index",
+  configureServer(server) {
+    server.middlewares.use((request, response, next) => {
+      const pathname = request.url?.split("?", 1)[0];
+      if (pathname !== searchIndex.url && pathname !== compatibilitySearchPath) return next();
+      if (request.method !== "GET" && request.method !== "HEAD") return next();
+      response.setHeader("Content-Type", "application/json; charset=utf-8");
+      response.end(request.method === "HEAD" ? undefined : searchIndex.data);
+    });
+  },
+});
 
 /**
  * VitePress 可能只警告并跳过加载失败的动态路由。

@@ -343,10 +343,6 @@ const skillsData = [
       .iconfont {
         font-size: 21px;
       }
-      .social-icon {
-        width: 21px;
-        height: 21px;
-      }
       border: 1px solid var(--main-card-border);
       background-color: rgba(255, 255, 255, 0.045);
     }

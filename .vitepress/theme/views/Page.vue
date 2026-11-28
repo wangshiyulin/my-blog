@@ -24,7 +24,9 @@ useArticleImages(theme, page);
   width: 100%;
   display: flex;
   flex-direction: row;
-  animation: fade-up 160ms ease-out backwards;
+  &:not(:has(.post-lists)) {
+    animation: fade-up 160ms ease-out backwards;
+  }
   .page-content {
     width: 100%;
     transition: width 0.3s;

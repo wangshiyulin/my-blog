@@ -1,7 +1,7 @@
 /* global self */
 import { defineConfig } from "vitepress";
 import { createFontHead } from "./theme/utils/fontHead.mjs";
-import { createRssFile, createSearchIndex, verifyBuiltRoutes, verifyBuiltAssets } from "./theme/utils/build.mjs";
+import { createRssFile, createSearchIndex, serveSearchIndex, writeSearchIndex, verifyBuiltRoutes, verifyBuiltAssets } from "./theme/utils/build.mjs";
 import { themeConfig as siteThemeConfig } from "./theme/assets/themeConfig.mjs";
 import { withPwa } from "@vite-pwa/vitepress";
 import { getAllPosts } from "./theme/utils/getPostData.mjs";
@@ -9,13 +9,22 @@ import { getAllType, getAllCategories, getAllArchives } from "./theme/utils/post
 import markdownConfig from "./theme/utils/markdownConfig.mjs";
 import AutoImport from "unplugin-auto-import/vite";
 import Components from "unplugin-vue-components/vite";
+import { createPageMetadata } from "./theme/utils/pageMetadata.mjs";
 import path from "path";
 import { fileURLToPath } from "url";
 
 // 获取全局数据
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const postData = await getAllPosts();
+const { postData, searchIndex } = await loadContent();
+
+async function loadContent() {
+  const posts = await getAllPosts({ includeContent: true });
+  return {
+    postData: posts.map(({ body: _body, ...post }) => post),
+    searchIndex: createSearchIndex(posts),
+  };
+}
 if (!postData.length) {
   throw new Error("未发现任何文章，请检查 posts 目录。");
 }
@@ -27,19 +36,13 @@ const themeConfig = structuredClone(siteThemeConfig);
 const postRouteMap = new Map(
   postData.map((post) => [post.sourcePath, `${post.regularPath.slice(1)}.md`]),
 );
-if (postRouteMap.size !== postData.length) {
-  throw new Error("检测到重复的文章 slug，请确保每篇文章的 slug 唯一。");
-}
 
-const postBySlug = new Map(postData.map((post) => [post.slug, post]));
+const metadata = createPageMetadata(themeConfig.siteMeta, postData);
 const categoriesData = getAllCategories(postData);
 const tagsData = getAllType(postData);
 const archivesData = getAllArchives(postData);
 // 源文件路径只供构建使用，不向每位访客重复序列化本地文件路径。
 const publicPostData = postData.map(({ sourcePath: _sourcePath, ...publicFields }) => publicFields);
-
-// 生成本地搜索索引
-const searchIndex = await createSearchIndex(postData);
 
 // https://vitepress.dev/reference/site-config
 export default withPwa(
@@ -54,8 +57,6 @@ export default withPwa(
       const normalizedId = id.replace(/\\/g, "/");
       return postRouteMap.get(normalizedId) || id;
     },
-    // 最后更新时间戳
-    lastUpdated: true,
     // 主题
     appearance: false,
     // Avoid requesting every visible taxonomy route during initial rendering.
@@ -69,6 +70,7 @@ export default withPwa(
     // sitemap
     sitemap: {
       hostname: themeConfig.siteMeta.site,
+      transformItems: metadata.sitemapItems,
     },
     // 主题配置
     themeConfig: {
@@ -91,39 +93,28 @@ export default withPwa(
     },
     // 构建排除
     // 使用手册、README 与第三方字体更新记录仅供本地查阅，不作为页面发布。
-    srcExclude: ["**/README.md", "**/TODO.md", "**/WEBSITE-GUIDE.md", "**/SOURCE-MAP.md", "**/CHANGELOG.md"],
-    // transformHead
-    transformPageData: async (pageData) => {
-      const pageSlug =
-        typeof pageData.frontmatter.slug === "string"
-          ? pageData.frontmatter.slug.trim().replace(/^\/+|\/+$/g, "")
-          : "";
-      const post = pageSlug ? postBySlug.get(pageSlug) : null;
-      const canonicalPath = post
-        ? post.regularPath
-        : `/${(pageData.relativePath || "")
-            .replace(/^\/?/, "")
-            .replace(/index\.md$/, "")
-            .replace(/\.md$/, "")}`;
-      const canonicalUrl = `${themeConfig.siteMeta.site}${canonicalPath}`.replace(
-        /([^:]\/)\/+/,
-        "$1",
-      );
-      pageData.frontmatter.head ??= [];
-      pageData.frontmatter.head.push(["link", { rel: "canonical", href: canonicalUrl }]);
-    },
+    srcExclude: ["**/README.md", "**/TODO.md", "**/WEBSITE-GUIDE.md", "**/SOURCE-MAP.md", "**/CHANGELOG.md", "**/AUDIT-REPORT.md", "docs/**", "public/**"],
+    transformPageData: metadata.transformPageData,
+    transformHead: ({ page }) => page === "404.md"
+      ? [["meta", { name: "robots", content: "noindex,follow" }]]
+      : [],
+    transformHtml: (html, _file, { page }) => page === "404.md"
+      ? html.replace("</body>", '<noscript><main><h1>页面未找到</h1><p><a href="/">返回青鸾小栈首页</a></p></main></noscript></body>')
+      : html,
     // buildEnd
-    buildEnd: async (config) => {
+    buildEnd: (config) => {
       const checked = verifyBuiltRoutes(config.outDir, postData, categoriesData, tagsData);
       console.log(
         `路由完整性检查通过：${checked.pages} 个页面（${checked.categories} 分类、${checked.tags} 标签）`,
       );
       console.log(`静态资源检查通过：${verifyBuiltAssets(config.outDir)} 个 HTML 页面`);
-      await createRssFile(config, themeConfig);
+      createRssFile(config, themeConfig, postData);
+      writeSearchIndex(config.outDir, searchIndex);
     },
     // vite
     vite: {
       plugins: [
+        serveSearchIndex(searchIndex),
         AutoImport({
           imports: ["vue", "vitepress"],
           dts: ".vitepress/auto-imports.d.ts",

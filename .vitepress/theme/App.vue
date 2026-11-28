@@ -1,6 +1,4 @@
 <template>
-  <!-- 背景图片 -->
-  <Background />
   <!-- 中控台 -->
   <Control />
   <!-- 导航栏 -->
@@ -73,7 +71,7 @@ const changeSiteThemeType = () => {
   const html = document.documentElement;
   html.classList.toggle("dark", effectiveTheme.value === "dark");
   html.classList.toggle("light", effectiveTheme.value === "light");
-  html.classList.toggle("image", hasBackground.value);
+  html.classList.toggle("starfield", hasBackground.value);
   // 浅色主题禁止浏览器自动暗化，保持手机与桌面使用同一套配色。
   html.style.colorScheme = effectiveTheme.value === "light" ? "only light" : "dark";
   html.dataset.theme = effectiveTheme.value;

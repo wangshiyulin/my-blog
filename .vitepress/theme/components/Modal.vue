@@ -46,7 +46,7 @@
 </template>
 
 <script setup>
-import { lockBodyScroll, unlockBodyScroll } from "@/utils/scrollLock.mjs";
+import { useBodyScrollLock } from "@/utils/scrollLock.mjs";
 
 const props = defineProps({
   // 是否显示
@@ -88,27 +88,7 @@ const emit = defineEmits(["mask-click", "modal-close"]);
 const maskClick = () => emit("mask-click");
 const modalClose = () => emit("modal-close");
 
-// 监听开启
-let scrollLockAcquired = false;
-
-const updateScrollLock = (show) => {
-  if (show && !scrollLockAcquired) {
-    lockBodyScroll();
-    scrollLockAcquired = true;
-  } else if (!show && scrollLockAcquired) {
-    unlockBodyScroll();
-    scrollLockAcquired = false;
-  }
-};
-
-watch(() => props.show, updateScrollLock, { immediate: true });
-
-onBeforeUnmount(() => {
-  if (scrollLockAcquired) {
-    unlockBodyScroll();
-    scrollLockAcquired = false;
-  }
-});
+useBodyScrollLock(() => props.show);
 </script>
 
 <style lang="scss" scoped>

@@ -2,7 +2,7 @@
 title: Obsidian 怎么同步？使用 WebDAV 实现多设备同步
 slug: cloud-WebDav-Obsidian
 date: 2026/03/25 14:39:00
-updated: 2026/08/12 17:01:00
+updated: 2026/11/28 14:40:44
 categories: 
   - 技术
 tags: 
@@ -162,7 +162,7 @@ cd /home/webdav
 
 如果没有报错，说明服务已经启动。
 
-此时可以使用 WebDAV 客户端测试：**http://你的公网IP:51234**
+此时可以使用 WebDAV 客户端测试：本机或可信测试网络填写示例地址，公网访问请使用下文的 HTTPS 反代
 
 > 浏览器不一定能够正确显示 WebDAV 目录，因此不要仅通过浏览器页面判断 WebDAV 是否正常。使用 WebDAV 客户端进行连接测试更加可靠。
 
@@ -323,7 +323,7 @@ sudo systemctl restart webdav
 填写：
 ```text
 WebDAV URL:
-http://你的公网IP:51234
+http://你的公网 IP:51234
 
 Username:
 obsidian

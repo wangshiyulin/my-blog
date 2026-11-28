@@ -2,7 +2,7 @@
 title: 中国大陆如何注册 Google 账号？2026 最新注册教程
 slug: google-account-register
 date: 2026/08/17 19:30:00
-updated: 2026/08/17 19:35:17
+updated: 2026/11/28 14:40:44
 categories: 
   - 跨境
 tags:
@@ -22,7 +22,7 @@ description: 中国大陆如何注册 Google 账号？本文详细介绍 Google 
 
 ## 方法一：Gmail注册
 
-经实测，通过 Gmail App 注册的成功率更高。
+也可以从 Gmail 应用进入注册，界面以屏幕显示为准。
 
 1. 在手机上安装**最新版 Gmail App**
 
@@ -53,11 +53,11 @@ description: 中国大陆如何注册 Google 账号？本文详细介绍 Google 
 ## 提示“此电话号码无法用于验证”怎么办？
 1. 将浏览器默认语言改为“英文”，再次尝试。
 
-2. 使用 QQ 邮箱 App。在 QQ 邮箱中注册 Google 账号，有时能绕过验证。
+2. 若出现电话验证，按屏幕提示和 [Google 账号验证帮助](https://support.google.com/accounts/answer/114129)处理验证码或号码不可用的问题。
 
 ## 刚注册完封号了怎么办？
 
-这边建议立刻进行申诉，然后说明自己的注册情况，等待第二天Google的回信，一般都会申诉成功
+如果登录时提示账号停用，可以查看屏幕上提供的申诉入口，如实说明情况并等待 Google 的处理结果。
 
 ## 安全设置
 

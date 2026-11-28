@@ -1,3 +1,5 @@
+@use "./starfield";
+
 // 字体与基础动画统一在本文件维护。
 @font-face {
   font-family: "Site Title";
@@ -168,9 +170,9 @@ html {
   }
 }
 
-// 壁纸背景
+// 星空开启时的导航表面
 html {
-  &.image {
+  &.starfield {
     .main-nav {
       // 固定导航栏的实时模糊容易在滚动时大面积重绘。
       background-color: rgba(17, 20, 26, 0.84);

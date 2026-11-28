@@ -4,10 +4,10 @@
     <Banner type="page" title="友情链接" desc="与各位博主无限进步">
       <template v-slot:header-slot>
         <div class="menu">
-          <div class="menu-item random" @click="randomJump">
+          <button v-if="friends.length" type="button" class="menu-item random" @click="randomJump">
             <i class="iconfont icon-shuffle" />
             <span class="name">随机访问</span>
-          </div>
+          </button>
           <button type="button" class="menu-item add" @click="smoothScrolling('#友情链接申请')">
             <i class="iconfont icon-right-round" />
             <span class="name">申请友链</span>
@@ -62,30 +62,10 @@
 import { smoothScrolling } from "@/utils/helper";
 import linkData from "@/assets/linkData.mjs";
 
-// 全部友链
-const allLinkData = computed(() => {
-  return linkData.flatMap((item) => item.typeList);
-});
-
-// 随机跳转
+const friends = linkData.flatMap(({ typeList }) => typeList).filter(({ url }) => /^https?:\/\//i.test(url));
 const randomJump = () => {
-  try {
-    const friendList = allLinkData.value;
-    const randomList = friendList[Math.floor(Math.random() * friendList.length)];
-    $message.warning(
-      `您即将前往 ${randomList?.name}，请注意链接是否安全`,
-      {
-        close: true,
-        duration: 2000,
-      },
-      () => {
-        if (randomList?.url) window.open(randomList.url, "_blank", "noopener,noreferrer");
-      },
-    );
-  } catch (error) {
-    console.error("友链随机访问时出错：", error);
-    if (typeof $message !== "undefined") $message.error("友链随机访问时出错，请重试");
-  }
+  const friend = friends[Math.floor(Math.random() * friends.length)];
+  if (friend) window.open(friend.url, "_blank", "noopener,noreferrer");
 };
 </script>
 
@@ -202,15 +182,7 @@ const randomJump = () => {
           margin-right: 20px;
           border-radius: 50%;
           overflow: hidden;
-          background: linear-gradient(
-            90deg,
-            var(--main-card-border) 25%,
-            var(--main-card-background) 37%,
-            var(--main-card-border) 63%
-          );
-          background-size: 400% 100%;
-          animation: skeleton-loading 1.4s ease infinite;
-          transition: all 0.6s;
+          background-color: var(--main-card-background);
           .cover-img {
             width: 100%;
             height: 100%;

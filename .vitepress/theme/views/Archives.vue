@@ -15,7 +15,7 @@
             role="link"
             tabindex="0"
             @click="router.go(post.regularPath)"
-            @keydown.enter="router.go(post.regularPath)"
+            @keydown.enter.self="router.go(post.regularPath)"
           >
             <a :href="post.regularPath" class="title" @click.stop>{{ post.title }}</a>
             <div class="tags">

@@ -16,7 +16,7 @@
     "lint": "eslint . --fix",
     "lint:check": "eslint .",
     "dev": "vitepress dev --host localhost",
-    "build": "vitepress build",
+    "build": "vitepress build && node .vitepress/theme/utils/checkSite.mjs",
     "preview": "vitepress preview"
   },
   "devDependencies": {

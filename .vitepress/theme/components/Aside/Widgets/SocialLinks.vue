@@ -11,17 +11,7 @@
       :rel="item.link.startsWith('mailto:') ? undefined : 'noopener noreferrer'"
       class="social-link"
     >
-      <svg v-if="item.icon === 'reddit'" class="social-icon" viewBox="0 0 24 24" aria-hidden="true"
-        fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m12 9 1.4-6 4.4 1" />
-        <circle cx="19.4" cy="4.5" r="1.8" />
-        <path d="M4.4 10.2a2.4 2.4 0 0 0-2.8 3.8m18-3.8a2.4 2.4 0 0 1 2.8 3.8" />
-        <ellipse cx="12" cy="14.5" rx="8.6" ry="5.5" />
-        <circle cx="8.4" cy="13.8" r="0.9" fill="currentColor" stroke="none" />
-        <circle cx="15.6" cy="13.8" r="0.9" fill="currentColor" stroke="none" />
-        <path d="M8.8 17c1.8 1.3 4.6 1.3 6.4 0" />
-      </svg>
-      <i v-else :class="`iconfont icon-${item.icon}`" aria-hidden="true" />
+      <i :class="`iconfont icon-${item.icon}`" aria-hidden="true" />
     </a>
   </nav>
 </template>
@@ -55,11 +45,6 @@ const validLinks = computed(() => props.links.filter(item =>
     border-radius: 50%;
     background-color: var(--main-color-opacity);
     transition: background-color 0.2s, transform 0.2s;
-    .social-icon {
-      width: 18px;
-      height: 18px;
-      color: var(--main-font-color);
-    }
     .iconfont {
       font-size: 18px;
       color: var(--main-font-color);
@@ -67,7 +52,6 @@ const validLinks = computed(() => props.links.filter(item =>
     &:hover {
       transform: scale(1.07);
       background-color: var(--main-card-background);
-      .social-icon { color: var(--main-color); }
       .iconfont { color: var(--main-font-color); }
     }
     &:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }

@@ -6,8 +6,7 @@ export const mainStore = defineStore("main", {
     return {
       // 主题类别
       themeType: "dark",
-      backgroundEnabled:
-        themeConfig.display.backgroundEnabled && Boolean(themeConfig.display.backgroundImage),
+      hasBackground: themeConfig.display.backgroundEnabled,
       // 滚动高度
       scrollData: {
         // 滚动高度
@@ -25,13 +24,9 @@ export const mainStore = defineStore("main", {
       searchShow: false,
       // 移动端菜单显示
       mobileMenuShow: false,
-      // 上次滚动位置
-      lastScrollY: 0,
     };
   },
   getters: {
-    hasBackground: (state) =>
-      state.backgroundEnabled && Boolean(themeConfig.display.backgroundImage),
     effectiveTheme() {
       return this.hasBackground ? "dark" : this.themeType;
     },
@@ -44,8 +39,7 @@ export const mainStore = defineStore("main", {
       }
     },
     toggleBackground() {
-      this.backgroundEnabled =
-        !this.backgroundEnabled && Boolean(themeConfig.display.backgroundImage);
+      this.hasBackground = !this.hasBackground;
     },
     // 背景模式必须深色；所有入口复用同一判断，不能绕过按钮禁用。
     changeThemeType() {

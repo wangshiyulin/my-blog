@@ -2,12 +2,13 @@
 <template>
   <div class="post-lists">
     <div
-      v-for="(item, index) in listData"
+      v-for="item in listData"
       :key="item.id || item.regularPath"
       :class="['post-item', 's-card', 'hover', { simple }]"
-      :style="{ animationDelay: `${0.4 + index / 10}s` }"
-      @click="toPost(item.regularPath)"
     >
+      <a class="post-link" :href="item.regularPath">
+        <span class="post-link-label">{{ item.title }}</span>
+      </a>
       <div class="post-content">
         <div v-if="!simple && item?.categories" class="post-category">
           <span v-for="cat in item?.categories" :key="cat" class="cat-name">
@@ -20,21 +21,21 @@
             置顶
           </span>
         </div>
-        <span class="post-title">{{ item.title }}</span>
+        <span class="post-title" aria-hidden="true">{{ item.title }}</span>
         <span v-if="item?.description" class="post-desc">
           {{ item.description }}
         </span>
         <div v-if="!simple" class="post-meta">
           <div v-if="item?.tags" class="post-tags">
-            <span
+            <a
               v-for="tags in item?.tags"
               :key="tags"
               class="tags-name"
-              @click.stop="router.go(taxonomyHref('tags', tags))"
+              :href="taxonomyHref('tags', tags)"
             >
               <i class="iconfont icon-hashtag" />
               {{ tags }}
-            </span>
+            </a>
           </div>
           <span class="post-time">{{ formatTimestamp(item?.date) }}</span>
         </div>
@@ -45,12 +46,8 @@
 
 <script setup>
 import { taxonomyHref } from "@/utils/taxonomyPaths.mjs";
-import { mainStore } from "@/store";
 import { useClientDate } from "@/utils/useClientDate.mjs";
 const { formatTimestamp } = useClientDate();
-
-const store = mainStore();
-const router = useRouter();
 
 defineProps({
   // 列表数据
@@ -64,26 +61,33 @@ defineProps({
     default: false,
   },
 });
-
-// 前往文章
-const toPost = (path) => {
-  // 记录滚动位置
-  if (typeof window !== "undefined") {
-    const scrollY = window.scrollY;
-    store.lastScrollY = scrollY;
-  }
-  // 跳转文章
-  router.go(path);
-};
 </script>
 
 <style lang="scss" scoped>
 .post-lists {
   .post-item {
+    position: relative;
+    .post-link {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: inherit;
+      &:focus-visible {
+        outline: 2px solid var(--main-color);
+        outline-offset: -2px;
+      }
+    }
+    .post-link-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
     padding: 0!important;
     display: flex;
     margin-bottom: 1rem;
-    animation: fade-up 160ms ease-out backwards;
     cursor: pointer;
     overflow: hidden;
     height: 200px;
@@ -151,6 +155,9 @@ const toPost = (path) => {
         justify-content: space-between;
         color: var(--main-font-second-color);
         .post-tags {
+          position: relative;
+          z-index: 2;
+          pointer-events: none;
           display: flex;
           flex: 1;
           min-width: 0;
@@ -166,6 +173,7 @@ const toPost = (path) => {
             hsla(0, 0%, 100%, 0) 100%
           );
           .tags-name {
+            pointer-events: auto;
             display: flex;
             flex-direction: row;
             align-items: center;
@@ -198,7 +206,6 @@ const toPost = (path) => {
       }
     }
     &.simple {
-      animation: none;
       padding: 0.5rem 1.4rem;
       background-color: var(--main-card-second-background);
       height: auto;
@@ -212,9 +219,6 @@ const toPost = (path) => {
           color: var(--main-color);
         }
       }
-    }
-    &:active {
-      transform: scale(0.98);
     }
     @media (max-width: 768px) {
       height: auto;

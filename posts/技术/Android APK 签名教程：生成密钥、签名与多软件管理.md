@@ -395,7 +395,7 @@ New-Item -ItemType Directory -Force "D:\AppSigning\keys\notebook"
 
 如果项目目录可能包含签名配置，可在 `.gitignore` 中增加：
 
-```gitignore
+```text
 *.jks
 *.keystore
 *.p12

@@ -4,6 +4,13 @@
     <Banner v-if="showHeader" />
     <div class="home-content">
       <div class="posts-content">
+        <h1
+          v-if="!showHeader"
+          class="list-heading"
+          :class="{ 'list-heading--visually-hidden': !showCategories && !showTags }"
+        >
+          {{ frontmatter.title }}
+        </h1>
         <!-- 分类总览 -->
         <TypeBar :type="showTags ? 'tags' : 'categories'" />
         <!-- 文章列表 -->
@@ -30,11 +37,9 @@
 </template>
 
 <script setup>
-import { mainStore } from "@/store";
 import { resolvePostIds } from "@/utils/postIndexes.mjs";
 import { taxonomyHref } from "@/utils/taxonomyPaths.mjs";
-const { theme } = useData();
-const store = mainStore();
+const { theme, frontmatter } = useData();
 const route = useRoute();
 
 const props = defineProps({
@@ -111,43 +116,34 @@ const postData = computed(() => {
   return theme.value.postData.slice(offset, offset + postSize);
 });
 
-// 从文章返回首页时恢复离开前的滚动位置；不依赖已删除的加载页。
-const restoreScrollY = async () => {
-  if (typeof window === "undefined" || !store.lastScrollY) return;
-  const scrollY = store.lastScrollY;
-  store.lastScrollY = 0;
-  await nextTick();
-  window.requestAnimationFrame(() => {
-    window.scrollTo({ top: scrollY, behavior: "instant" });
-  });
-};
-
-// 监听 VitePress 路由变化
-const onRouteChanged = () => {
-  if (props.showCategories || props.showTags) {
-    updateQueryPage();
-  } else {
-    void restoreScrollY();
-  }
-};
-
-// 页面加载
+// 分类和标签的分页从当前 URL 读取，滚动恢复由 VitePress 路由处理。
 onMounted(() => {
-  // 初始化分类/标签页码
-  if (props.showCategories || props.showTags) {
-    updateQueryPage();
-  }
-
-  window.addEventListener("vitepress-route-change", onRouteChanged);
-  if (!props.showCategories && !props.showTags) void restoreScrollY();
+  if (!props.showCategories && !props.showTags) return;
+  updateQueryPage();
+  window.addEventListener("vitepress-route-change", updateQueryPage);
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener("vitepress-route-change", onRouteChanged);
+  window.removeEventListener("vitepress-route-change", updateQueryPage);
 });
 </script>
 
 <style lang="scss" scoped>
+.list-heading {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.list-heading--visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .home {
   .home-content {
     width: 100%;

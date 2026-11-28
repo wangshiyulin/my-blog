@@ -18,7 +18,7 @@
               type="button"
               class="menu-item"
               aria-label="切换亮暗模式"
-              :title="store.hasBackground ? '请先关闭背景图片，再切换亮暗模式' : '切换亮暗模式'"
+              :title="store.hasBackground ? '请先关闭星空背景，再切换亮暗模式' : '切换亮暗模式'"
               :disabled="store.hasBackground"
               @click="store.changeThemeType"
             >
@@ -27,9 +27,9 @@
             <button
               type="button"
               :class="['menu-item', { open: store.hasBackground }]"
-              aria-label="背景图片"
+              aria-label="星空背景"
               :aria-pressed="store.hasBackground"
-              title="背景图片开关"
+              title="星空背景开关"
               @click="store.toggleBackground"
             >
               <svg
@@ -41,9 +41,8 @@
                 stroke-width="1.6"
                 aria-hidden="true"
               >
-                <rect x="3" y="3" width="18" height="18" rx="3" />
-                <circle cx="8" cy="8" r="1.5" />
-                <path d="m3 17 5-5 4 4 4-6 5 7" />
+                <path d="M11 3.5 12.7 8.3 17.5 10 12.7 11.7 11 16.5 9.3 11.7 4.5 10 9.3 8.3Z" />
+                <path d="M18.5 13.5v6m-3-3h6M5 16.5v4m-2-2h4" />
               </svg>
             </button>
           </div>
@@ -54,7 +53,7 @@
 </template>
 
 <script setup>
-import { lockBodyScroll, unlockBodyScroll } from "@/utils/scrollLock.mjs";
+import { useBodyScrollLock } from "@/utils/scrollLock.mjs";
 import { mainStore } from "@/store";
 const store = mainStore();
 const closeControlRef = ref(null);
@@ -77,26 +76,13 @@ const changeCloseStyle = () => {
 const onKeydown = (event) => {
   if (event.key === "Escape" && store.controlShow) closeControl();
 };
-let locked = false;
-watch(
-  () => store.controlShow,
-  (show) => {
-    if (show && !locked) {
-      lockBodyScroll();
-      locked = true;
-    } else if (!show && locked) {
-      unlockBodyScroll();
-      locked = false;
-    }
-  },
-  { immediate: true },
-);
+useBodyScrollLock(() => store.controlShow);
+
 onMounted(() => {
   window.addEventListener("keydown", onKeydown);
 });
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKeydown);
-  if (locked) unlockBodyScroll();
 });
 </script>
 

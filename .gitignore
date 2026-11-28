@@ -19,9 +19,8 @@ test.html
 .vitepress/cache
 .vitepress/components.d.ts
 .vitepress/auto-imports.d.ts
-# Search JSON is regenerated from posts before dev/build.
-public/search-index.json
-public/search-index.*.json
+# Temporary VitePress server bundles.
+.vitepress/.temp/
 
 # Editor directories and files
 

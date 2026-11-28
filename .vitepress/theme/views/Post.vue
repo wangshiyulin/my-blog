@@ -34,9 +34,9 @@
           <i class="iconfont icon-date" />
           {{ formatTimestamp(postMetaData.date) }}
         </span>
-        <span class="update meta">
+        <span v-if="postMetaData.lastModified" class="update meta">
           <i class="iconfont icon-time" />
-          {{ formatTimestamp(page?.lastUpdated || postMetaData.lastModified) }}
+          {{ formatTimestamp(postMetaData.lastModified) }}
         </span>
         <!-- 热度 -->
         <span class="hot meta">
@@ -74,7 +74,7 @@
               </a>
             </div>
             <a
-              href="mailto:wangshiyu@qingluanx.com"
+              :href="'mailto:' + theme.siteMeta.author.email"
               class="report"
               target="_blank" rel="noopener noreferrer"
             >

@@ -63,7 +63,7 @@
     >
       <p class="contact-content">
         联系邮箱:
-        <a href="mailto:wangshiyu@qingluanx.com">wangshiyu@qingluanx.com</a>
+        <a :href="'mailto:' + theme.siteMeta.author.email">{{ theme.siteMeta.author.email }}</a>
       </p>
     </Modal>
   </div>
@@ -92,7 +92,7 @@
         </a>
         <a
           class="rss link"
-          href="https://qingluanx.com/rss.xml"
+          href="/rss.xml"
           target="_blank"
           rel="noopener noreferrer"
         >
