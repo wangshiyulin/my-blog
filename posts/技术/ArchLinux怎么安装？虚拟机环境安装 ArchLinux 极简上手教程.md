@@ -414,11 +414,11 @@ ALL= —— 主机名，此处则代表在所有主机上都生效（如果把�
 
 安装yay助手: 
 
-```bash
-git clone https://aur.archlinux.org/yay.git
-cd yay
-makepkg -si
-```
+> git clone https://aur.archlinux.org/yay.git
+
+> cd yay
+
+> makepkg -si
 
 如果安装失败：
 

@@ -2,7 +2,7 @@
 title: 利用 Cloudflare 搭建 Uptime-Flare，免费站点在线监控服务
 slug: Cloudflare-UptimeFlare
 date: 2026/08/09 19:11:00
-updated: 2026/11/28 14:40:44
+updated: 2026/08/12 17:01:00
 categories: 
   - 技术
 tags:
@@ -88,7 +88,7 @@ UptimeFlare 可以部署到 Cloudflare 的相关服务中。
 
 ### 4. 可以绑定自己的域名
 
-部署完成后，可以将自定义域名绑定到 Cloudflare 上部署的服务，形成类似：示例域名 status.example.com
+部署完成后，可以将自定义域名绑定到 Cloudflare 上部署的服务，形成类似：**https://status.example.com**
 
 这样的独立状态页。
 
@@ -96,7 +96,7 @@ UptimeFlare 可以部署到 Cloudflare 的相关服务中。
 
 ## 三、本文最终实现的效果
 
-完成部署后，可以得到一个独立的网站状态页，例如：示例域名 status.example.com
+完成部署后，可以得到一个独立的网站状态页，例如：**https://status.example.com**
 
 状态页可以展示你配置的监控对象及其运行状态。
 
@@ -442,7 +442,7 @@ GitHub Actions 成功之后，进入 Cloudflare 控制台查看部署结果。
 
 # 十四、绑定自己的域名
 
-如果你希望使用：示例域名 status.example.com
+如果你希望使用：**https://status.example.com**
 
 而不是 Cloudflare 提供的默认地址，可以在 Cloudflare 控制台中为对应服务添加自定义域名。
 
@@ -564,7 +564,7 @@ Cloudflare
 ⑩ 绑定自己的 status 子域名
 ```
 
-最终，你就拥有了一个独立的：示例域名 status.example.com
+最终，你就拥有了一个独立的：**https://status.example.com**
 
 网站状态页。
 
