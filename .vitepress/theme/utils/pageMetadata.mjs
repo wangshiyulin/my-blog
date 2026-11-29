@@ -1,3 +1,4 @@
+import { normalizePostSlug } from "./commonTools.mjs";
 
 const noindex = /\b(?:noindex|none)\b/i;
 const absoluteUrl = (path, site) => new URL(path, site).href;
@@ -24,7 +25,7 @@ export function createPageMetadata(site, posts) {
   function transformPageData(pageData) {
     const { frontmatter, relativePath } = pageData;
     if (relativePath === "404.md") return;
-    const slug = typeof frontmatter.slug === "string" ? frontmatter.slug.trim().replace(/^\/+|\/+$/g, "") : "";
+    const slug = normalizePostSlug(frontmatter.slug);
     const post = postsBySlug.get(slug);
     const pagePath = relativePath.replace(/(^|\/)index\.md$/, "$1").replace(/\.md$/, "");
     const canonical = absoluteUrl(post?.regularPath ?? "/" + pagePath, site.site);

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { Feed } from "feed";
-import { assertValidTaxonomyName, taxonomyHref } from "./taxonomyPaths.mjs";
+import { taxonomyHref } from "./taxonomyPaths.mjs";
 
 /**
  * 生成 RSS
@@ -59,8 +59,8 @@ export const createRssFile = (config, themeConfig, posts) => {
  */
 const cleanMarkdown = (content) => {
   return content
-    // 删除 front matter
-    .replace(/^---[\s\S]*?---/, "")
+    // 正文已由 gray-matter 解析，只去掉 Markdown 分隔线。
+    .replace(/^[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*$/gm, " ")
     // 删除代码块
     .replace(/```[\s\S]*?```/g, " ")
     // 删除图片
@@ -126,7 +126,7 @@ export const serveSearchIndex = (searchIndex) => ({
  * VitePress 可能只警告并跳过加载失败的动态路由。
  * 因此在静态 HTML 生成后强制核验文章、分类和标签：缺一项即阻断部署。
  */
-export const expectedRoutes = (posts, categories, tags) => {
+const expectedRoutes = (posts, categories, tags) => {
   const routes = new Map();
   const register = (route, description) => {
     if (routes.has(route)) {
@@ -144,10 +144,10 @@ export const expectedRoutes = (posts, categories, tags) => {
     register(post.regularPath, `文章 ${post.slug}`);
   }
   for (const label of Object.keys(categories)) {
-    register(taxonomyHref("categories", assertValidTaxonomyName(label)), `分类 ${label}`);
+    register(taxonomyHref("categories", label), `分类 ${label}`);
   }
   for (const label of Object.keys(tags)) {
-    register(taxonomyHref("tags", assertValidTaxonomyName(label)), `标签 ${label}`);
+    register(taxonomyHref("tags", label), `标签 ${label}`);
   }
   return [...routes.keys()];
 };

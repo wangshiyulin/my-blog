@@ -334,7 +334,6 @@ const skillsData = [
     gap: 22px;
     min-width: 180px;
     :deep(.author-social) {
-      margin-left: 0;
       gap: 10px;
     }
     :deep(.social-link) {
@@ -527,14 +526,13 @@ const skillsData = [
   @media (max-width: 600px) {
     .about-intro {
       flex-direction: column;
-      align-items: flex-start;
+      text-align: center;
       gap: 26px;
     }
     .intro-profile {
-      flex-direction: row;
-      gap: 22px;
+      width: 100%;
+      gap: 16px;
       min-width: 0;
-      flex-wrap: wrap;
     }
     .intro-profile :deep(.author-social) {
       flex-wrap: wrap;
@@ -583,9 +581,6 @@ const skillsData = [
     }
   }
   @media (max-width: 380px) {
-    .intro-profile {
-      gap: 16px;
-    }
     .skills-item {
       flex-direction: column;
       text-align: center;

@@ -90,21 +90,13 @@ const totalPages = computed(() => Math.ceil(props.total / props.limit));
 
 // 分页指示器数据
 const pageNumber = computed(() => {
-  let pages = [];
+  const pages = [1];
   const current = currentPage.value;
   const total = totalPages.value;
   const wingSize = 2; // 当前页前后要显示的页码数
-  let startPage = Math.max(current - wingSize, 2);
-  let endPage = Math.min(current + wingSize, total - 1);
-  // 总是显示第一页
-  pages.push(1);
-  // 当 startPage > 2 时，前面需要显示省略号
-  if (startPage > 2) {
-    pages.push("...");
-  } else {
-    // 如果 startPage 是 2，不需要省略号，直接显示第二页
-    startPage = 2;
-  }
+  const startPage = Math.max(current - wingSize, 2);
+  const endPage = Math.min(current + wingSize, total - 1);
+  if (startPage > 2) pages.push("...");
   // 显示中间范围的页码
   for (let i = startPage; i <= endPage; i++) {
     pages.push(i);

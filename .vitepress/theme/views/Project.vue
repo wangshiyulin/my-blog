@@ -4,10 +4,8 @@
       type="page"
       title="我的项目"
       desc="源于热爱开发优秀的作品"
-      footer="写 BUG 小能手"
-      image="/images/logo/github.webp"
     >
-      <template #footer-slot>
+      <template #header-slot>
         <a class="to-github" href="https://github.com/wangshiyulin/" target="_blank" rel="noopener noreferrer">
           <i class="iconfont icon-github"></i>
           <span>前往 Github</span>

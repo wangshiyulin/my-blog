@@ -4,13 +4,7 @@
     <Banner v-if="showHeader" />
     <div class="home-content">
       <div class="posts-content">
-        <h1
-          v-if="!showHeader"
-          class="list-heading"
-          :class="{ 'list-heading--visually-hidden': !showCategories && !showTags }"
-        >
-          {{ frontmatter.title }}
-        </h1>
+        <h1 v-if="!showHeader" class="list-heading">{{ frontmatter.title }}</h1>
         <!-- 分类总览 -->
         <TypeBar :type="showTags ? 'tags' : 'categories'" />
         <!-- 文章列表 -->
@@ -132,16 +126,6 @@ onBeforeUnmount(() => {
 .list-heading {
   margin: 0 0 0.75rem;
   font-size: 1.25rem;
-}
-
-.list-heading--visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .home {

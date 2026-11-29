@@ -35,26 +35,35 @@ const validLinks = computed(() => props.links.filter(item =>
   flex: 0 0 auto;
   gap: 6px;
   align-items: center;
-  margin-left: 8px;
+  justify-content: center;
   .social-link {
     width: 32px;
     height: 32px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-grid;
+    place-items: center;
     border-radius: 50%;
     background-color: var(--main-color-opacity);
-    transition: background-color 0.2s, transform 0.2s;
+    transition: background-color 160ms, transform 160ms var(--main-motion-ease);
     .iconfont {
+      display: grid;
+      place-items: center;
       font-size: 18px;
+      line-height: 1;
       color: var(--main-font-color);
     }
+    // 按字号补偿图标字体的字形左偏。
+    .icon-github { transform: translateX(0.14em); }
+    .icon-email,
+    .icon-twitter-x { transform: translateX(0.09em); }
     &:hover {
-      transform: scale(1.07);
       background-color: var(--main-card-background);
       .iconfont { color: var(--main-font-color); }
     }
     &:focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      &:hover { transform: translateY(-2px); }
+      &:active { transform: none; }
+    }
   }
 }
 </style>

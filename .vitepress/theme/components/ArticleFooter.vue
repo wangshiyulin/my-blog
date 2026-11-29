@@ -2,8 +2,8 @@
   <div v-if="showCopyright" class="copyright s-card">
     <div class="title">
       <span class="post-name">{{ postData?.title || "未命名文章" }}</span>
-      <a :href="theme.siteMeta.site + route.path" class="post-link" target="_blank" rel="noopener noreferrer">
-        {{ theme.siteMeta.site + route.path }}
+      <a :href="postUrl" class="post-link" target="_blank" rel="noopener noreferrer">
+        {{ postUrl }}
       </a>
     </div>
     <div class="post-meta">
@@ -52,7 +52,7 @@
       {{ nextPostData?.title || "暂无标题" }}
     </span>
   </div>
-  <div v-if="relatedData" class="related-post">
+  <div v-if="relatedData.length" class="related-post">
     <div class="title">
       <span class="name">
         <i class="iconfont icon-star"></i>
@@ -71,57 +71,31 @@ import { mainStore } from "@/store";
 import { shufflePost } from "@/utils/helper";
 import { useClientDate } from "@/utils/useClientDate.mjs";
 const { formatTimestamp } = useClientDate();
-import { generateId } from "@/utils/commonTools";
 import { resolvePostIds } from "@/utils/postIndexes.mjs";
 
-const { theme, page, frontmatter } = useData();
-const route = useRoute();
+const { theme, page } = useData();
 const router = useRouter();
 const store = mainStore();
 const { footerIsShow } = storeToRefs(store);
 
-defineProps({
-  postData: { type: Object, default: () => ({}) },
+const props = defineProps({
+  postData: { type: Object, required: true },
   showCopyright: { type: Boolean, default: true },
 });
+const postUrl = computed(() => theme.value.siteMeta.site + props.postData.regularPath);
 
 // 前后篇导航与可见性监听
 // 文章信息
 let observer = null;
 let observedPost = null;
 let disposed = false;
-const isNextPost = ref(true);
 const nextPostShow = ref(false);
-const nextPostData = ref(null);
-
-// 获取文章
-const getNextPostData = () => {
-  const { postData } = theme.value;
-  const { filePath, frontmatter } = page.value;
-  if (!postData) return false;
-  // 本篇索引：优先使用 slug，避免 URL 重写后依赖源文件路径。
-  const currentSlug = frontmatter?.slug;
-  const postIndex = currentSlug
-    ? postData.findIndex((post) => post.slug === currentSlug)
-    : filePath
-      ? postData.findIndex((post) => post.id === generateId(filePath))
-      : -1;
-  // 是否有下一篇
-  if (postIndex >= 0 && postIndex < postData.length - 1) {
-    nextPostData.value = postData[postIndex + 1];
-    isNextPost.value = true;
-    return true;
-  }
-  // 是否有上一篇
-  else if (postIndex > 0) {
-    nextPostData.value = postData[postIndex - 1];
-    isNextPost.value = false;
-    return true;
-  }
-  // 如果没有任何文章
-  nextPostData.value = null;
-  return false;
-};
+const postIndex = computed(() => theme.value.postData.findIndex((post) => post.id === props.postData.id));
+const isNextPost = computed(() => postIndex.value < theme.value.postData.length - 1);
+const nextPostData = computed(() => {
+  if (postIndex.value < 0) return null;
+  return theme.value.postData[postIndex.value + (isNextPost.value ? 1 : -1)];
+});
 
 // Reuse the observer when VitePress reuses the same article container.
 const isShowNext = () => {
@@ -146,7 +120,6 @@ const isShowNext = () => {
 const updatePost = async () => {
   await nextTick();
   if (disposed) return;
-  getNextPostData();
   isShowNext();
 };
 watch(() => page.value.relativePath, updatePost, { flush: "post" });
@@ -160,15 +133,10 @@ onBeforeUnmount(() => {
 // 相关文章
 // Metadata maps depend on the article collection, not the current route.
 const postsById = computed(() => new Map((theme.value.postData || []).map((post) => [post.id, post])));
-const postsBySlug = computed(() => new Map((theme.value.postData || []).map((post) => [post.slug, post])));
 const relatedData = computed(() => {
-  const catName = frontmatter.value.categories?.[0];
+  const catName = props.postData.categories?.[0];
   const ids = theme.value.categoriesData?.[catName]?.articles || [];
-  const current = postsBySlug.value.get(frontmatter.value.slug);
-  const sourcePath = page.value.filePath || page.value.relativePath || "";
-  const currentId = current?.id ?? generateId(sourcePath);
-  const related = resolvePostIds(postsById.value, ids.filter((id) => id !== currentId).slice(0, 2));
-  return related.length ? related : null;
+  return resolvePostIds(postsById.value, ids.filter((id) => id !== props.postData.id).slice(0, 2));
 });
 </script>
 

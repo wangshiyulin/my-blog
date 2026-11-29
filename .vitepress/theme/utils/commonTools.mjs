@@ -14,6 +14,11 @@ export const generateId = (fileName = "") => {
   return numericId;
 };
 
+export const normalizePostSlug = (slug) =>
+  typeof slug === "string"
+    ? slug.trim().replace(/^\/+|\/+$/g, "").replace(/\/{2,}/g, "/")
+    : "";
+
 const pendingAssets = new Map();
 
 // 脚本和样式共享去重、失败清理与重试逻辑。

@@ -96,7 +96,7 @@ import ArticleFooter from "@/components/ArticleFooter.vue";
 import { taxonomyHref } from "@/utils/taxonomyPaths.mjs";
 import { useClientDate } from "@/utils/useClientDate.mjs";
 const { formatTimestamp } = useClientDate();
-import { generateId } from "@/utils/commonTools";
+import { normalizePostSlug } from "@/utils/commonTools.mjs";
 import { useArticleImages } from "@/utils/useArticleImages.mjs";
 
 const { page, theme, frontmatter } = useData();
@@ -106,15 +106,8 @@ const commentRef = ref(null);
 
 // 获取对应文章数据
 const postMetaData = computed(() => {
-  const slug = frontmatter.value?.slug;
-  if (slug) {
-    const postBySlug = theme.value.postData.find((item) => item.slug === slug);
-    if (postBySlug) return postBySlug;
-  }
-  const sourcePath = page.value?.filePath || page.value?.relativePath;
-  if (!sourcePath) return null;
-  const postId = generateId(sourcePath);
-  return theme.value.postData.find((item) => item.id === postId);
+  const slug = normalizePostSlug(frontmatter.value.slug);
+  return theme.value.postData.find((post) => post.slug === slug);
 });
 
 useArticleImages(theme, page);

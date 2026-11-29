@@ -20,11 +20,13 @@ const groupPosts = (posts, select) => {
   return result;
 };
 
+const archiveYear = new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Shanghai" });
+
 export const getAllArchives = (posts) => {
   const data = Object.create(null);
   for (const post of posts) {
     if (!Number.isFinite(post.date)) continue;
-    const year = new Date(post.date).getFullYear().toString();
+    const year = archiveYear.format(post.date);
     const entry = data[year] ??= { count: 0, articles: [] };
     entry.count++;
     entry.articles.push(post.id);

@@ -206,6 +206,7 @@ html {
 
 html {
   user-select: none;
+  --main-motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
   // 交互按钮明确指定 smooth；页面恢复、锚点和浏览器滚动不强制全局动画。
   scroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
@@ -282,15 +283,12 @@ a {
     inset 0 1px 0 rgba(255, 255, 255, 0.09),
     0 12px 28px -18px rgba(0, 0, 0, 0.65);
   transition:
-    transform 160ms ease-out,
+    transform 180ms var(--main-motion-ease),
     border-color 160ms,
     background-color 160ms;
   cursor: pointer;
-  &:hover {
-    &.hover {
-      border-color: var(--main-color);
-      box-shadow: 0 8px 16px -4px var(--main-color-bg);
-    }
+  &:focus-within.hover {
+    border-color: var(--main-color);
   }
 }
 
@@ -364,6 +362,7 @@ a {
 @media (hover: hover) and (pointer: fine) {
   .s-card.hover:hover {
     transform: translateY(-2px);
+    border-color: var(--main-color);
   }
   .skills-item:hover {
     transform: translateY(-2px);

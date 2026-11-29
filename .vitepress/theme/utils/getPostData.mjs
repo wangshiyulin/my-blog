@@ -1,4 +1,4 @@
-import { generateId } from "./commonTools.mjs";
+import { generateId, normalizePostSlug } from "./commonTools.mjs";
 import { globby } from "globby";
 import matter from "gray-matter";
 import { authoredDate } from "./pageMetadata.mjs";
@@ -97,7 +97,7 @@ export const getAllPosts = async ({ includeContent = false } = {}) => {
             // 解析 front matter
             const { data, content: body } = matter(content);
             const { title, date, categories, description, tags, top, slug } = data;
-            const normalizedSlug = typeof slug === "string" ? slug.trim().replace(/^\/+|\/+$/g, "") : "";
+            const normalizedSlug = normalizePostSlug(slug);
             if (!normalizedSlug) {
               throw new Error(`文章缺少有效 slug：${item}`);
             }
@@ -125,7 +125,7 @@ export const getAllPosts = async ({ includeContent = false } = {}) => {
               tags: Array.isArray(tags) ? tags : tags ? [tags] : [],
               categories: Array.isArray(categories) ? categories : categories ? [categories] : [],
               description,
-              regularPath: `/${normalizedSlug}`.replace(/\/+/g, "/"),
+              regularPath: `/${normalizedSlug}`,
               top,
               ...(includeContent ? { body } : {}),
             };

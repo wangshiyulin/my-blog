@@ -140,7 +140,7 @@ const { site, theme, frontmatter, page } = useData();
   height: 60px;
   overflow: hidden;
   z-index: 1000;
-  animation: show 0.3s backwards;
+  animation: show 160ms ease-out backwards;
   .main-nav {
     display: flex;
     flex-direction: row;
@@ -186,7 +186,7 @@ const { site, theme, frontmatter, page } = useData();
       }
       @media (max-width: 768px) {
         .nav-center {
-          top: -80px;
+          transform: translateY(-100%);
         }
       }
     }
@@ -326,7 +326,6 @@ const { site, theme, frontmatter, page } = useData();
       width: 100%;
       height: 60px;
       overflow: hidden;
-      transition: top 0.3s;
       .site-menu {
         position: absolute;
         width: fit-content;
@@ -532,7 +531,10 @@ const { site, theme, frontmatter, page } = useData();
         justify-content: center;
         width: 35px;
         height: 35px;
-        transition: all 0.3s;
+        transition:
+          width 160ms var(--main-motion-ease),
+          opacity 160ms,
+          transform 160ms var(--main-motion-ease);
         cursor: pointer;
         .to-top-btn {
           position: absolute;
@@ -608,13 +610,13 @@ const { site, theme, frontmatter, page } = useData();
         min-width: auto;
       }
       .nav-center {
-        // display: none;
         position: absolute;
         top: 0;
         left: 0;
         background-color: var(--main-card-background);
         border-bottom: 1px solid var(--main-card-border);
         z-index: 100;
+        transition: transform 180ms var(--main-motion-ease);
         .site-title {
           font-size: 15px;
           height: auto;
@@ -632,7 +634,11 @@ const { site, theme, frontmatter, page } = useData();
     transition: background-color 0.3s;
     border-radius: 50%;
     cursor: pointer;
-    .iconfont {
+    > .iconfont {
+      display: grid;
+      place-items: center;
+      width: 1em;
+      height: 1em;
       font-size: 20px;
       line-height: 1;
       transition:

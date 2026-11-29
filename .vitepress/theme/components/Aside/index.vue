@@ -42,7 +42,9 @@
             <sup class="num">{{ tag.count }}</sup>
           </a>
         </div>
-        <a href="/pages/tags" class="more-tags">查看全部</a>
+        <div class="tags-more">
+          <a href="/pages/tags" class="more-tags">查看全部</a>
+        </div>
       </div>
       <div v-if="theme.aside.siteData.enable" class="site-data s-card weidgets">
         <div class="title">
@@ -317,7 +319,7 @@ watch(() => theme.value.aside.siteData.enable, (enabled) => {
       width: 160px;
       height: 160px;
       transition:
-        transform cubic-bezier(0.69, 0.39, 0, 1.21) 0.3s,
+        transform 180ms var(--main-motion-ease),
         opacity cubic-bezier(0.69, 0.39, 0, 1.21) 0.3s;
       transform-origin: bottom;
       .author-avatar {
@@ -340,9 +342,9 @@ watch(() => theme.value.aside.siteData.enable, (enabled) => {
   }
   .info {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    gap: 10px;
     width: 100%;
     margin-top: 20px;
     .name {
@@ -350,6 +352,8 @@ watch(() => theme.value.aside.siteData.enable, (enabled) => {
       flex: 1 1 auto;
       min-width: 0;
       flex-direction: column;
+      align-items: center;
+      text-align: center;
       .author {
         font-weight: bold;
         font-size: 20px;
@@ -361,11 +365,11 @@ watch(() => theme.value.aside.siteData.enable, (enabled) => {
     }
 
   }
-  &:hover {
-    .content {
+  @media (hover: hover) and (pointer: fine) {
+    .content:hover {
       .site-logo {
         opacity: 0;
-        transform: scale(0);
+        transform: scale(0.96);
       }
       .site-desc {
         opacity: 1;
@@ -396,20 +400,20 @@ watch(() => theme.value.aside.siteData.enable, (enabled) => {
     }
 
   }
+  .tags-more {
+    text-align: center;
+  }
   .more-tags {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 40px;
-    border-radius: 8px;
+    display: inline-block;
+    padding: 0.4rem 0.2rem;
     font-size: 14px;
-    border: 1px solid var(--main-card-border);
-    background-color: var(--main-card-second-background);
-    &:hover {
-      color: var(--main-color);
-      border-color: var(--main-color-bg);
-      background-color: var(--main-color-bg);
+    font-weight: 600;
+    color: var(--main-color);
+    text-decoration: none;
+    transition: color 160ms;
+    &:hover,
+    &:focus-visible {
+      color: var(--main-font-color);
     }
   }
 }
